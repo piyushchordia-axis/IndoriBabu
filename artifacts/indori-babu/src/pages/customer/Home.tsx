@@ -1,9 +1,10 @@
 import { useGetTours, useGetAnnouncements } from "@workspace/api-client-react";
-import { MapPin, Users, Star, Plane, Map, Sparkles, Camera, Package, Bell, Search, Globe } from "lucide-react";
+import { Users, Star, Plane, Map, Sparkles, Camera, Package, Bell, Search, Globe } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AppShell, GlassCard, BlobIcon, StatusChip } from "@/components/SharedUI";
 import { BottomNav } from "@/components/BottomNav";
+import { TourCard } from "@/components/TourCard";
 
 export function Home() {
   const { t, lang, setLang } = useLanguage();
@@ -11,8 +12,6 @@ export function Home() {
   
   const { data: tours = [], isLoading: toursLoading } = useGetTours();
   const { data: announcements = [] } = useGetAnnouncements();
-  
-  const featuredTour = tours[0];
 
   return (
     <AppShell>
@@ -31,7 +30,6 @@ export function Home() {
               <div className="text-[11px] font-medium text-foreground/40">{t('tagline')}</div>
             </div>
             <div className="flex items-center gap-2">
-              {/* Language Toggle */}
               <button
                 onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-glass-bg border border-glass-border hover:bg-glass-hover transition-colors"
@@ -65,52 +63,24 @@ export function Home() {
           </GlassCard>
         </div>
 
-        {/* Featured Tour */}
-        <div className="px-5 mb-8">
-          <div className="flex justify-between items-center mb-4">
+        {/* Featured Tours — Horizontal Scroll */}
+        <div className="mb-8">
+          <div className="flex justify-between items-center mb-4 px-5">
             <h2 className="font-extrabold text-lg text-foreground">{t('featured')}</h2>
             <Link href="/tours" className="text-xs font-bold text-primary hover:underline">{t('exploreAll')}</Link>
           </div>
-          
+
           {toursLoading ? (
-            <div className="h-64 rounded-3xl bg-foreground/5 animate-pulse" />
-          ) : featuredTour ? (
-            <Link href={`/tours/${featuredTour.id}`}>
-              <div className="rounded-[28px] p-6 relative overflow-hidden cursor-pointer group shadow-xl shadow-primary/20 border border-white/20 transition-transform duration-300 hover:-translate-y-1"
-                style={{ background: `linear-gradient(135deg, ${featuredTour.gradient?.[0] || '#E85D26'}, ${featuredTour.gradient?.[1] || '#D4900A'})` }}>
-                <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-                <div className="absolute -bottom-8 -left-8 w-28 h-28 bg-white/10 rounded-full" />
-                
-                <div className="relative z-10">
-                  <div className="flex justify-between items-start mb-4">
-                    <StatusChip status={featuredTour.status} />
-                    <span className="bg-white/20 backdrop-blur-md rounded-xl px-3 py-1 text-[11px] font-bold text-white shadow-sm">{featuredTour.duration}</span>
-                  </div>
-                  
-                  <h3 className="font-black text-2xl text-white mb-2 leading-tight drop-shadow-md">
-                    {lang === 'hi' && featuredTour.title ? featuredTour.title : (featuredTour.titleEn || featuredTour.title)}
-                  </h3>
-                  
-                  <div className="text-xs text-white/90 mb-5 flex items-center gap-1.5 font-medium">
-                    <MapPin size={12} className="text-white/80" />
-                    {featuredTour.destinations?.slice(0, 3).join(" • ")}
-                    {(featuredTour.destinations?.length || 0) > 3 && " + more"}
-                  </div>
-                  
-                  <div className="flex justify-between items-end">
-                    <div>
-                      <div className="text-[10px] text-white/70 font-semibold mb-0.5 uppercase tracking-wider">{t('price')}</div>
-                      <div className="font-display font-black text-2xl text-white">₹{featuredTour.price?.toLocaleString()}</div>
-                    </div>
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-md rounded-xl px-3 py-2">
-                      <Users size={14} className="text-white" />
-                      <span className="text-xs font-bold text-white">{featuredTour.seats - (featuredTour.bookedSeats || 0)} {t('seats')}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ) : null}
+            <div className="flex gap-4 px-5">
+              {[1,2].map(i => <div key={i} className="w-56 h-72 rounded-[22px] bg-foreground/5 animate-pulse flex-shrink-0" />)}
+            </div>
+          ) : (
+            <div className="flex gap-4 overflow-x-auto no-scrollbar px-5 pb-2">
+              {tours.map(tour => (
+                <TourCard key={tour.id} tour={tour as any} compact />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Quick Stats */}
