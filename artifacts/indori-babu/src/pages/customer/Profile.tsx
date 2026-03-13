@@ -4,7 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useSendOtp, useVerifyOtp } from "@workspace/api-client-react";
 import { AppShell, GlassCard, BlobIcon } from "@/components/SharedUI";
 import { BottomNav } from "@/components/BottomNav";
-import { User, Phone, Package, Sparkles, LogOut, ChevronRight, ShieldCheck, Mail } from "lucide-react";
+import { User, Phone, Package, Sparkles, LogOut, ChevronRight, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,29 +20,27 @@ export function Profile() {
   const sendOtp = useSendOtp({
     mutation: {
       onSuccess: () => setStep("otp"),
-      onError: (err) => toast({ variant: "destructive", title: "Error", description: err.message || "Failed to send OTP" })
+      onError: (err) => toast({ variant: "destructive", title: t('sendError'), description: err.message || t('sendError') })
     }
   });
 
   const verifyOtp = useVerifyOtp({
     mutation: {
       onSuccess: () => {
-        toast({ title: "Welcome back!", description: "Successfully logged in." });
-        // Page will re-render automatically because AuthContext re-fetches user on mount/focus, 
-        // but verifyOtp mutation doesn't auto-invalidate here. A real implementation would.
+        toast({ title: t('welcomeBack'), description: t('welcomeBackDesc') });
         window.location.reload(); 
       },
-      onError: (err) => toast({ variant: "destructive", title: "Error", description: err.message || "Invalid OTP" })
+      onError: (err) => toast({ variant: "destructive", title: t('invalidOtp'), description: err.message || t('invalidOtpDesc') })
     }
   });
 
   const handleSendOtp = () => {
-    if (phone.length < 10) return toast({ title: "Invalid Phone", description: "Enter 10 digit number" });
+    if (phone.length < 10) return toast({ title: t('invalidPhone'), description: t('invalidPhoneDesc') });
     sendOtp.mutate({ data: { phone } });
   };
 
   const handleVerify = () => {
-    if (otp.length < 6) return toast({ title: "Invalid OTP", description: "Enter 6 digit OTP" });
+    if (otp.length < 6) return toast({ title: t('invalidOtp'), description: t('invalidOtpDesc') });
     verifyOtp.mutate({ data: { phone, otp } });
   };
 
@@ -70,7 +68,7 @@ export function Profile() {
                       type="tel" 
                       value={phone} 
                       onChange={e => setPhone(e.target.value)}
-                      placeholder="Enter mobile number" 
+                      placeholder={t('enterMobile')}
                       className="w-full bg-foreground/5 border-2 border-transparent focus:border-primary/50 focus:bg-white rounded-2xl py-4 pl-12 pr-4 font-bold text-foreground outline-none transition-all"
                     />
                   </div>
@@ -79,17 +77,17 @@ export function Profile() {
                     disabled={sendOtp.isPending}
                     className="w-full py-4 rounded-2xl text-white font-black text-[15px] bg-gradient-to-r from-primary to-amber-500 shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-transform disabled:opacity-50"
                   >
-                    {sendOtp.isPending ? "Sending..." : "Get OTP"}
+                    {sendOtp.isPending ? t('sending') : t('getOtp')}
                   </button>
                 </div>
               ) : (
                 <div className="flex flex-col gap-4 animate-in fade-in zoom-in-95">
-                  <div className="text-sm font-bold text-primary mb-2">OTP sent to {phone}</div>
+                  <div className="text-sm font-bold text-primary mb-2">{t('otpSentTo')} {phone}</div>
                   <input 
                     type="text" 
                     value={otp} 
                     onChange={e => setOtp(e.target.value)}
-                    placeholder="Enter 6-digit OTP" 
+                    placeholder={t('enterOtp')}
                     className="w-full bg-foreground/5 border-2 border-transparent focus:border-primary/50 focus:bg-white rounded-2xl py-4 px-4 font-black text-center text-xl text-foreground outline-none tracking-[0.5em] transition-all"
                     maxLength={6}
                   />
@@ -98,18 +96,16 @@ export function Profile() {
                     disabled={verifyOtp.isPending}
                     className="w-full py-4 rounded-2xl text-white font-black text-[15px] bg-gradient-to-r from-primary to-amber-500 shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-transform disabled:opacity-50"
                   >
-                    {verifyOtp.isPending ? "Verifying..." : "Verify & Login"}
+                    {verifyOtp.isPending ? t('verifying') : t('verifyLogin')}
                   </button>
-                  <button onClick={() => setStep("phone")} className="text-xs font-bold text-foreground/50 hover:text-primary mt-2">Change Number</button>
+                  <button onClick={() => setStep("phone")} className="text-xs font-bold text-foreground/50 hover:text-primary mt-2">{t('changeNumber')}</button>
                 </div>
               )}
             </GlassCard>
 
             <div className="flex items-start gap-3 p-4 bg-teal-500/10 border border-teal-500/20 rounded-2xl">
               <ShieldCheck size={20} className="text-teal-600 flex-shrink-0 mt-0.5" />
-              <p className="text-xs font-medium text-teal-800 leading-relaxed">
-                {lang === "hi" ? "लॉग इन के बिना यात्राएं देख सकते हैं, बुकिंग के लिए लॉग इन ज़रूरी है।" : "You can browse all tours freely. Login is required only to manage bookings."}
-              </p>
+              <p className="text-xs font-medium text-teal-800 leading-relaxed">{t('browseNote')}</p>
             </div>
           </div>
         ) : (
@@ -123,33 +119,33 @@ export function Profile() {
                 <div className="text-xs font-bold text-foreground/50">{user?.phone}</div>
               </div>
               {user?.role === 'admin' && (
-                <Link href="/admin" className="px-3 py-1.5 bg-foreground/10 rounded-lg text-xs font-bold hover:bg-foreground/20 transition-colors">Admin</Link>
+                <Link href="/admin" className="px-3 py-1.5 bg-foreground/10 rounded-lg text-xs font-bold hover:bg-foreground/20 transition-colors">{t('admin')}</Link>
               )}
             </GlassCard>
 
             <GlassCard className="overflow-hidden">
               {[
-                { icon: Package, label: lang==="hi"?"मेरी बुकिंग":"My Bookings", color: "orange", path: "/bookings" },
-                { icon: Sparkles, label: lang==="hi"?"कस्टम यात्रा":"Custom Tour", color: "purple", path: "/custom-tour" },
+                { icon: Package, labelKey: "myBookings" as const, color: "orange", path: "/bookings" },
+                { icon: Sparkles, labelKey: "customTour" as const, color: "purple", path: "/custom-tour" },
               ].map((item, i) => (
                 <Link key={i} href={item.path}>
                   <div className={`flex items-center gap-4 p-4 hover:bg-foreground/5 transition-colors cursor-pointer ${i===0 ? 'border-b border-glass-border' : ''}`}>
                     <BlobIcon icon={item.icon} color={item.color as any} size={18} containerSize={40} shapeIdx={i} />
-                    <span className="flex-1 font-bold text-[15px] text-foreground">{item.label}</span>
+                    <span className="flex-1 font-bold text-[15px] text-foreground">{t(item.labelKey)}</span>
                     <ChevronRight size={18} className="text-foreground/30" />
                   </div>
                 </Link>
               ))}
               <div className="flex items-center gap-4 p-4 hover:bg-foreground/5 transition-colors cursor-pointer border-t border-glass-border" onClick={() => window.open('https://wa.me/918959201008', '_blank')}>
                 <BlobIcon icon={Phone} color="teal" size={18} containerSize={40} shapeIdx={3} />
-                <span className="flex-1 font-bold text-[15px] text-foreground">{lang==="hi"?"संपर्क करें":"Contact Support"}</span>
+                <span className="flex-1 font-bold text-[15px] text-foreground">{t('contactSupport')}</span>
                 <ChevronRight size={18} className="text-foreground/30" />
               </div>
             </GlassCard>
 
             <GlassCard className="p-5">
               <div className="font-bold text-sm text-foreground mb-4 uppercase tracking-wide">
-                {lang==="hi"?"भाषा चुनें":"Language Preference"}
+                {t('languagePref')}
               </div>
               <div className="flex bg-foreground/5 p-1 rounded-xl">
                 <button 

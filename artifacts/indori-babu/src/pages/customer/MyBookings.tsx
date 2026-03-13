@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { AppShell, GlassCard, StatusChip } from "@/components/SharedUI";
 
 export function MyBookings() {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const { data: bookings = [], isLoading } = useGetBookings();
 
   return (
@@ -28,11 +28,11 @@ export function MyBookings() {
               <div className="w-20 h-20 rounded-full bg-foreground/5 flex items-center justify-center mb-4">
                 <PackageOpen size={32} className="text-foreground/30" />
               </div>
-              <h3 className="font-black text-lg text-foreground mb-2">No Bookings Yet</h3>
-              <p className="text-sm font-medium text-foreground/50 mb-6">You haven't booked any tours with us.</p>
+              <h3 className="font-black text-lg text-foreground mb-2">{t('noBookings')}</h3>
+              <p className="text-sm font-medium text-foreground/50 mb-6">{t('noBookingsDesc')}</p>
               <Link href="/tours">
                 <button className="px-6 py-3 bg-gradient-to-r from-primary to-amber-500 text-white rounded-xl font-bold shadow-lg shadow-primary/20">
-                  Explore Tours
+                  {t('exploreTours')}
                 </button>
               </Link>
             </div>
@@ -46,7 +46,7 @@ export function MyBookings() {
               
               <div className="p-4">
                 <div className="flex justify-between items-center mb-3">
-                  <div className="text-[10px] font-bold text-foreground/40 tracking-wider uppercase">Booking ID</div>
+                  <div className="text-[10px] font-bold text-foreground/40 tracking-wider uppercase">{t('bookingId')}</div>
                   <div className="font-display font-black text-sm text-foreground">#{b.id.toString().padStart(6, '0')}</div>
                 </div>
                 
@@ -54,22 +54,22 @@ export function MyBookings() {
                   <div className="flex gap-2 items-center">
                     <Calendar size={14} className="text-primary" />
                     <div>
-                      <div className="text-[9px] font-bold text-foreground/40 uppercase">Travel Date</div>
-                      <div className="text-xs font-bold text-foreground">{b.departureDate || "Pending"}</div>
+                      <div className="text-[9px] font-bold text-foreground/40 uppercase">{t('travelDate')}</div>
+                      <div className="text-xs font-bold text-foreground">{b.departureDate || t('pendingDate')}</div>
                     </div>
                   </div>
                   <div className="flex gap-2 items-center">
                     <Users size={14} className="text-teal-600" />
                     <div>
-                      <div className="text-[9px] font-bold text-foreground/40 uppercase">Members</div>
-                      <div className="text-xs font-bold text-foreground">{b.members} Persons</div>
+                      <div className="text-[9px] font-bold text-foreground/40 uppercase">{t('members')}</div>
+                      <div className="text-xs font-bold text-foreground">{b.members} {t('persons')}</div>
                     </div>
                   </div>
                 </div>
 
                 <div className="border-t border-glass-border pt-3 flex justify-between items-center">
                   <div>
-                    <div className="text-[10px] font-bold text-foreground/40 tracking-wider uppercase mb-0.5">Paid / Total</div>
+                    <div className="text-[10px] font-bold text-foreground/40 tracking-wider uppercase mb-0.5">{t('paidTotal')}</div>
                     <div className="font-display font-black text-lg text-green-600">
                       ₹{b.paidAmount?.toLocaleString() || 0} <span className="text-xs text-foreground/40">/ ₹{b.totalAmount.toLocaleString()}</span>
                     </div>
@@ -77,7 +77,7 @@ export function MyBookings() {
                   
                   {b.paymentType === 'advance' && (b.paidAmount || 0) < b.totalAmount && (
                     <button className="bg-green-500/10 text-green-600 border border-green-500/20 px-4 py-2 rounded-xl text-xs font-bold hover:bg-green-500/20 transition-colors">
-                      Pay Balance →
+                      {t('payBalance')}
                     </button>
                   )}
                 </div>

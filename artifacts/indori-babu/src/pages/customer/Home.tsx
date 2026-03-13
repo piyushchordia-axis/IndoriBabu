@@ -1,12 +1,12 @@
 import { useGetTours, useGetAnnouncements } from "@workspace/api-client-react";
-import { MapPin, Users, Star, Plane, Map, Sparkles, Camera, Package, Bell, Search } from "lucide-react";
+import { MapPin, Users, Star, Plane, Map, Sparkles, Camera, Package, Bell, Search, Globe } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AppShell, GlassCard, BlobIcon, StatusChip } from "@/components/SharedUI";
 import { BottomNav } from "@/components/BottomNav";
 
 export function Home() {
-  const { t, lang } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const [, setLocation] = useLocation();
   
   const { data: tours = [], isLoading: toursLoading } = useGetTours();
@@ -28,16 +28,26 @@ export function Home() {
                   इंदौरी बाबू
                 </span>
               </div>
-              <div className="text-[11px] font-medium text-foreground/40">Tours & Travels • Since 2010</div>
+              <div className="text-[11px] font-medium text-foreground/40">{t('tagline')}</div>
             </div>
-            <Link href="/announcements" className="relative">
-              <div className="w-10 h-10 blob-shape-1 bg-primary/10 border border-primary/20 flex items-center justify-center text-primary hover:bg-primary/20 transition-colors">
-                <Bell size={18} strokeWidth={2} />
-              </div>
-              {announcements.length > 0 && (
-                <div className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-background" />
-              )}
-            </Link>
+            <div className="flex items-center gap-2">
+              {/* Language Toggle */}
+              <button
+                onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-glass-bg border border-glass-border hover:bg-glass-hover transition-colors"
+              >
+                <Globe size={14} className="text-primary" />
+                <span className="text-xs font-bold text-foreground">{lang === 'hi' ? 'EN' : 'हि'}</span>
+              </button>
+              <Link href="/announcements" className="relative">
+                <div className="w-10 h-10 blob-shape-1 bg-primary/10 border border-primary/20 flex items-center justify-center text-primary hover:bg-primary/20 transition-colors">
+                  <Bell size={18} strokeWidth={2} />
+                </div>
+                {announcements.length > 0 && (
+                  <div className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-background" />
+                )}
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -107,16 +117,16 @@ export function Home() {
         <div className="px-5 mb-8">
           <div className="grid grid-cols-3 gap-3">
             {[
-              { icon: Plane, color: "orange", label: lang==="hi"?"यात्राएं":"Tours", val: "50+" },
-              { icon: Users, color: "teal", label: lang==="hi"?"यात्री":"Travellers", val: "2K+" },
-              { icon: Star, color: "amber", label: lang==="hi"?"रेटिंग":"Rating", val: "4.9★" },
+              { icon: Plane, color: "orange", labelKey: "toursLabel" as const, val: "50+" },
+              { icon: Users, color: "teal", labelKey: "travellers" as const, val: "2K+" },
+              { icon: Star, color: "amber", labelKey: "rating" as const, val: "4.9★" },
             ].map((s, i) => (
               <GlassCard key={i} className="p-4 text-center">
                 <div className="flex justify-center mb-3">
                   <BlobIcon icon={s.icon} color={s.color as any} size={18} containerSize={40} shapeIdx={i} />
                 </div>
                 <div className="font-display font-black text-lg" style={{ color: `var(--color-${s.color})` }}>{s.val}</div>
-                <div className="text-[10px] font-semibold text-foreground/50 uppercase tracking-wide mt-1">{s.label}</div>
+                <div className="text-[10px] font-semibold text-foreground/50 uppercase tracking-wide mt-1">{t(s.labelKey)}</div>
               </GlassCard>
             ))}
           </div>
@@ -127,15 +137,15 @@ export function Home() {
           <h2 className="font-extrabold text-lg text-foreground mb-4">{t('quickActions')}</h2>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: lang==="hi"?"सभी यात्राएं":"All Tours", icon: Map, color: "orange", path: "/tours" },
-              { label: lang==="hi"?"कस्टम यात्रा":"Custom Tour", icon: Sparkles, color: "purple", path: "/custom-tour" },
-              { label: lang==="hi"?"गैलरी":"Gallery", icon: Camera, color: "teal", path: "/gallery" },
-              { label: lang==="hi"?"मेरी बुकिंग":"My Bookings", icon: Package, color: "green", path: "/bookings" },
+              { labelKey: "allTours" as const, icon: Map, color: "orange", path: "/tours" },
+              { labelKey: "customTour" as const, icon: Sparkles, color: "purple", path: "/custom-tour" },
+              { labelKey: "gallery" as const, icon: Camera, color: "teal", path: "/gallery" },
+              { labelKey: "myBookings" as const, icon: Package, color: "green", path: "/bookings" },
             ].map((a, i) => (
               <Link key={i} href={a.path}>
                 <GlassCard interactive className="p-4 flex items-center gap-3">
                   <BlobIcon icon={a.icon} color={a.color as any} size={16} containerSize={36} shapeIdx={i+2} />
-                  <span className="font-bold text-[13px] text-foreground leading-tight">{a.label}</span>
+                  <span className="font-bold text-[13px] text-foreground leading-tight">{t(a.labelKey)}</span>
                 </GlassCard>
               </Link>
             ))}

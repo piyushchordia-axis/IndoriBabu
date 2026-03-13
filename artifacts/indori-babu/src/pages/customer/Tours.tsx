@@ -8,34 +8,45 @@ import { BottomNav } from "@/components/BottomNav";
 
 export function Tours() {
   const { t, lang } = useLanguage();
-  const [filter, setFilter] = useState<string>("All");
+  const [filter, setFilter] = useState<string | null>(null);
   
   const { data: tours = [], isLoading } = useGetTours();
   
-  const categories = ["All", ...Array.from(new Set(tours.map(t => t.category).filter(Boolean)))];
-  const filteredTours = filter === "All" ? tours : tours.filter(t => t.category === filter);
+  const allLabel = lang === 'hi' ? 'सभी' : 'All';
+  const categories = Array.from(new Set(tours.map(t => t.category).filter(Boolean))) as string[];
+  const filteredTours = filter ? tours.filter(tour => tour.category === filter) : tours;
 
   return (
     <AppShell>
       <div className="pb-24">
         <div className="p-5 pt-8">
           <h1 className="font-black text-2xl text-foreground mb-1">{t('tours')}</h1>
-          <p className="text-xs font-medium text-foreground/50">{tours.length} {lang === 'hi' ? 'यात्राएं उपलब्ध हैं' : 'tours available'}</p>
+          <p className="text-xs font-medium text-foreground/50">{tours.length} {t('toursAvailable')}</p>
         </div>
 
         {/* Filters */}
         <div className="px-5 mb-6 flex gap-2 overflow-x-auto no-scrollbar pb-2">
+          <button
+            onClick={() => setFilter(null)}
+            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
+              filter === null 
+                ? 'bg-gradient-to-r from-primary to-amber-500 text-white shadow-lg shadow-primary/30' 
+                : 'bg-glass-bg border border-glass-border text-foreground/60 hover:text-foreground'
+            }`}
+          >
+            {allLabel}
+          </button>
           {categories.map(c => (
             <button
-              key={c || 'empty'}
-              onClick={() => setFilter(c || "All")}
+              key={c}
+              onClick={() => setFilter(c)}
               className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
                 filter === c 
                   ? 'bg-gradient-to-r from-primary to-amber-500 text-white shadow-lg shadow-primary/30' 
                   : 'bg-glass-bg border border-glass-border text-foreground/60 hover:text-foreground'
               }`}
             >
-              {c || 'Uncategorized'}
+              {c}
             </button>
           ))}
         </div>
@@ -79,13 +90,13 @@ export function Tours() {
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-[11px] font-bold text-foreground/50">
-                        {tour.seats - (tour.bookedSeats || 0)} left
+                        {tour.seats - (tour.bookedSeats || 0)} {t('seatsLeft')}
                       </div>
                       <div 
                         className="rounded-xl px-4 py-2 shadow-md transition-transform group-hover:-translate-y-0.5"
                         style={{ background: `linear-gradient(135deg, ${tour.gradient?.[0] || '#2266DD'}, ${tour.gradient?.[1] || '#0099BB'})` }}
                       >
-                        <span className="text-xs font-bold text-white tracking-wide">View →</span>
+                        <span className="text-xs font-bold text-white tracking-wide">{t('viewTour')}</span>
                       </div>
                     </div>
                   </div>

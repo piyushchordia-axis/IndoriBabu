@@ -28,11 +28,11 @@ export function TourDetail() {
   const createBooking = useCreateBooking({
     mutation: {
       onSuccess: () => {
-        toast({ title: "Booking Successful!", description: "Your tour has been booked." });
+        toast({ title: t('bookingSuccess'), description: t('bookingSuccessDesc') });
         setLocation("/bookings");
       },
       onError: () => {
-        toast({ variant: "destructive", title: "Error", description: "Could not complete booking." });
+        toast({ variant: "destructive", title: t('bookingError'), description: t('bookingErrorDesc') });
       }
     }
   });
@@ -42,6 +42,7 @@ export function TourDetail() {
   const seatsLeft = tour.seats - (tour.bookedSeats || 0);
   const pct = ((tour.bookedSeats || 0) / tour.seats) * 100;
   const isSoldOut = tour.status === "sold_out";
+  const advancePct = (tour as any).advancePercent || 50;
 
   const handleBookNowClick = () => {
     if (isSoldOut) return;
@@ -63,7 +64,7 @@ export function TourDetail() {
   };
 
   if (showBooking) {
-    const advanceAmt = members * (tour.price * 0.5);
+    const advanceAmt = members * (tour.price * (advancePct / 100));
     const fullAmt = members * tour.price;
     const grad1 = tour.gradient?.[0] || '#E85D26';
     const grad2 = tour.gradient?.[1] || '#D4900A';
@@ -75,7 +76,7 @@ export function TourDetail() {
             <button onClick={() => setShowBooking(false)} className="w-10 h-10 blob-shape-2 bg-glass-bg border border-glass-border flex items-center justify-center hover:bg-glass-hover transition-colors">
               <ArrowLeft size={18} className="text-foreground" />
             </button>
-            <span className="font-black text-xl text-foreground">Complete Booking</span>
+            <span className="font-black text-xl text-foreground">{t('completeBooking')}</span>
           </div>
 
           <div className="p-5 flex flex-col gap-4">
@@ -89,7 +90,7 @@ export function TourDetail() {
             </GlassCard>
 
             <GlassCard className="p-5">
-              <div className="font-bold text-sm text-foreground mb-4 uppercase tracking-wide">Number of Members</div>
+              <div className="font-bold text-sm text-foreground mb-4 uppercase tracking-wide">{t('numberOfMembers')}</div>
               <div className="flex items-center gap-6">
                 <button onClick={() => setMembers(Math.max(1, members-1))} className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-2xl font-bold hover:bg-primary/20 transition-colors">−</button>
                 <span className="font-display font-black text-4xl text-foreground w-10 text-center">{members}</span>
@@ -99,7 +100,7 @@ export function TourDetail() {
             </GlassCard>
 
             <GlassCard className="p-5">
-              <div className="font-bold text-sm text-foreground mb-4 uppercase tracking-wide">Payment Option</div>
+              <div className="font-bold text-sm text-foreground mb-4 uppercase tracking-wide">{t('paymentOption')}</div>
               
               <div 
                 onClick={() => setPayType("advance")} 
@@ -107,8 +108,8 @@ export function TourDetail() {
               >
                 <div className="flex justify-between items-center">
                   <div>
-                    <div className="font-bold text-sm text-foreground">Advance (50%)</div>
-                    <div className="text-xs font-medium text-foreground/50 mt-1">Pay rest before departure</div>
+                    <div className="font-bold text-sm text-foreground">{t('advance50').replace('50', String(advancePct))}</div>
+                    <div className="text-xs font-medium text-foreground/50 mt-1">{t('payRestBefore')}</div>
                   </div>
                   <div className="font-display font-black text-xl text-primary">₹{advanceAmt.toLocaleString()}</div>
                 </div>
@@ -120,8 +121,8 @@ export function TourDetail() {
               >
                 <div className="flex justify-between items-center">
                   <div>
-                    <div className="font-bold text-sm text-foreground">Full Payment</div>
-                    <div className="text-xs font-medium text-foreground/50 mt-1">No further payment needed</div>
+                    <div className="font-bold text-sm text-foreground">{t('fullPayment')}</div>
+                    <div className="text-xs font-medium text-foreground/50 mt-1">{t('noFurtherPayment')}</div>
                   </div>
                   <div className="font-display font-black text-xl text-primary">₹{fullAmt.toLocaleString()}</div>
                 </div>
@@ -136,7 +137,7 @@ export function TourDetail() {
               <div className="relative z-10">
                 <div className="flex justify-between items-end mb-2">
                   <div className="text-sm font-bold text-white/80 uppercase tracking-wider">{t('totalPayable')}</div>
-                  <div className="text-xs font-medium text-white/70">{members} × ₹{payType==="advance" ? (tour.price*0.5).toLocaleString() : tour.price.toLocaleString()}</div>
+                  <div className="text-xs font-medium text-white/70">{members} × ₹{payType==="advance" ? (tour.price*(advancePct/100)).toLocaleString() : tour.price.toLocaleString()}</div>
                 </div>
                 <div className="font-display font-black text-4xl text-white mb-6">
                   ₹{(payType==="advance" ? advanceAmt : fullAmt).toLocaleString()}
@@ -147,10 +148,10 @@ export function TourDetail() {
                   disabled={createBooking.isPending}
                   className="w-full py-4 bg-white text-foreground font-black text-lg rounded-2xl shadow-[0_4px_15px_rgba(255,255,255,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {createBooking.isPending ? "Processing..." : `💳 ${t('payNow')}`}
+                  {createBooking.isPending ? t('processing') : `💳 ${t('payNow')}`}
                 </button>
                 <div className="text-xs font-medium text-white/70 text-center mt-4">
-                  Powered by Secure Payment Gateway
+                  {t('securePayment')}
                 </div>
               </div>
             </div>
@@ -201,7 +202,7 @@ export function TourDetail() {
               <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: `${grad1}15` }}>
                 <Calendar size={16} style={{ color: grad1 }} />
               </div>
-              <div className="text-[11px] font-bold text-foreground leading-tight">{tour.startDate}<br/><span className="text-foreground/50 font-medium">to {tour.endDate}</span></div>
+              <div className="text-[11px] font-bold text-foreground leading-tight">{tour.startDate}<br/><span className="text-foreground/50 font-medium">{t('toDate')} {tour.endDate}</span></div>
             </GlassCard>
             <GlassCard className="flex-1 p-3.5 flex items-center gap-3 bg-background/90 backdrop-blur-xl shadow-lg border-white/40">
               <div className="w-8 h-8 rounded-full flex items-center justify-center bg-foreground/5">
@@ -221,7 +222,7 @@ export function TourDetail() {
             </div>
             <div className="text-right">
               <div className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5 justify-end">
-                <Users size={14} className="text-primary"/> {seatsLeft} of {tour.seats} seats left
+                <Users size={14} className="text-primary"/> {seatsLeft} {t('ofSeats')} {tour.seats} {t('seatsLeftFull')}
               </div>
               <div className="w-32 h-2.5 bg-foreground/10 rounded-full overflow-hidden">
                 <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${grad1}, ${grad2})` }} />
@@ -233,21 +234,21 @@ export function TourDetail() {
         {/* Tabs */}
         <div className="px-5 mb-5 flex gap-2 overflow-x-auto no-scrollbar pb-2">
           {[
-            { id: "about", label: lang==="hi"?"विवरण":"Overview" },
-            { id: "hotels", label: lang==="hi"?"होटल":"Hotels" },
-            { id: "inclusions", label: lang==="hi"?"सुविधाएं":"Includes" }
-          ].map(t => (
+            { id: "about", labelKey: "overview" as const },
+            { id: "hotels", labelKey: "hotels" as const },
+            { id: "inclusions", labelKey: "includes" as const }
+          ].map(tabItem => (
             <button 
-              key={t.id} 
-              onClick={() => setTab(t.id as any)}
+              key={tabItem.id} 
+              onClick={() => setTab(tabItem.id as any)}
               className={`whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
-                tab === t.id 
+                tab === tabItem.id 
                   ? 'text-white shadow-lg' 
                   : 'bg-glass-bg border border-glass-border text-foreground/60 hover:text-foreground'
               }`}
-              style={tab === t.id ? { background: `linear-gradient(135deg, ${grad1}, ${grad2})`, boxShadow: `0 4px 15px ${grad1}40` } : {}}
+              style={tab === tabItem.id ? { background: `linear-gradient(135deg, ${grad1}, ${grad2})`, boxShadow: `0 4px 15px ${grad1}40` } : {}}
             >
-              {t.label}
+              {t(tabItem.labelKey)}
             </button>
           ))}
         </div>
@@ -277,7 +278,7 @@ export function TourDetail() {
                   <BlobIcon icon={HotelIcon} color={i % 2 === 0 ? "blue" : "teal"} size={18} containerSize={42} shapeIdx={i} />
                   <div className="flex-1">
                     <div className="font-bold text-[15px] text-foreground mb-0.5">{h.city}</div>
-                    <div className="text-xs font-medium text-foreground/50">{h.nights} {h.nights === 1 ? "Night" : "Nights"} Premium Stay</div>
+                    <div className="text-xs font-medium text-foreground/50">{h.nights} {h.nights === 1 ? t('night') : t('nights')} {t('nightsStay').split(' ').slice(1).join(' ')}</div>
                   </div>
                   <div className="bg-blue-500/10 text-blue-600 border border-blue-500/20 rounded-lg px-3 py-1 text-[11px] font-black uppercase">
                     {h.nights}N
@@ -323,7 +324,7 @@ export function TourDetail() {
       {/* Fixed Bottom CTA */}
       <div className="absolute bottom-0 left-0 right-0 bg-background/90 backdrop-blur-2xl border-t border-glass-border p-4 z-50 flex gap-3">
         <a 
-          href={`https://wa.me/918959201008?text=I'm interested in ${tour.title}`} 
+          href={`https://wa.me/918959201008?text=${lang === 'hi' ? 'मुझे' : "I'm interested in"} ${tour.title}`} 
           target="_blank" rel="noreferrer"
           className="flex-1 bg-green-50 border border-green-200 rounded-[18px] p-4 flex flex-col items-center justify-center gap-1 transition-all hover:bg-green-100"
         >
@@ -336,7 +337,7 @@ export function TourDetail() {
           className="flex-[2.5] rounded-[18px] p-4 shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
           style={isSoldOut ? { background: 'var(--color-glass-bg)', border: '1px solid var(--color-glass-border)', color: 'var(--color-foreground)', opacity: 0.5 } : { background: `linear-gradient(135deg, ${grad1}, ${grad2})`, color: 'white', boxShadow: `0 8px 25px ${grad1}50` }}
         >
-          <span className="font-black text-[15px]">{isSoldOut ? "SOLD OUT" : `${t('bookNow')} →`}</span>
+          <span className="font-black text-[15px]">{isSoldOut ? t('soldOut') : `${t('bookNow')} →`}</span>
         </button>
       </div>
 
@@ -361,7 +362,7 @@ export function TourDetail() {
               <p className="text-sm text-foreground/60 font-medium px-4">
                 {lang === "hi" 
                   ? `"${tour.title}" बुक करने के लिए कृपया पहले लॉग इन करें।`
-                  : `Sign in to book "${tour.title}" and manage your trip.`}
+                  : `Sign in to book "${tour.titleEn || tour.title}" and manage your trip.`}
               </p>
             </div>
 
@@ -377,7 +378,7 @@ export function TourDetail() {
               onClick={() => setShowLoginGate(false)}
               className="w-full p-4 rounded-2xl bg-foreground/5 text-foreground/70 font-bold text-sm hover:bg-foreground/10 transition-colors"
             >
-              {lang === "hi" ? "अभी नहीं" : "Maybe later"}
+              {t('maybeLater')}
             </button>
           </div>
         </div>
