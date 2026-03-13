@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: 'Outfit', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-hindi: 'Noto Sans Devanagari', sans-serif;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  
+  --color-teal: hsl(var(--teal));
+  --color-cyan: hsl(var(--cyan));
+  --color-purple: hsl(var(--purple));
+  --color-pink: hsl(var(--pink));
+  --color-orange: hsl(var(--orange));
+  --color-amber: hsl(var(--amber));
+  --color-blue: hsl(var(--blue));
+  --color-green: hsl(var(--green));
+
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-hover: var(--glass-hover);
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+}
+
+:root {
+  /* Core brand colors */
+  --background: 40 25% 97%; /* #FAF8F5 */
+  --foreground: 237 27% 13%; /* #18192A */
+  
+  --primary: 17 81% 53%; /* #E85D26 (Orange) */
+  --primary-foreground: 0 0% 100%;
+
+  --teal: 168 100% 36%; /* #00B894 */
+  --cyan: 191 100% 37%; /* #0099BB */
+  --purple: 262 83% 58%; /* #7C3AED */
+  --pink: 327 82% 52%; /* #E91E8C */
+  --orange: 17 81% 53%; /* #E85D26 */
+  --amber: 40 91% 44%; /* #D4900A */
+  --blue: 218 73% 50%; /* #2266DD */
+  --green: 149 78% 37%; /* #15A85B */
+
+  /* Glassmorphism variables */
+  --glass-bg: rgba(15, 20, 50, 0.04);
+  --glass-border: rgba(15, 20, 50, 0.08);
+  --glass-hover: rgba(15, 20, 50, 0.08);
+
+  --border: 231 54% 13% / 10%;
+  --input: 231 54% 13% / 10%;
+  --ring: 17 81% 53%;
+  
+  --card: 0 0% 100%;
+  --card-foreground: 237 27% 13%;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  
+  /* Hide scrollbar for clean horizontal scrolls */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Aurora Animations */
+@keyframes drift1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, -40px) scale(1.1); }
+  66% { transform: translate(-30px, 60px) scale(0.95); }
+}
+@keyframes drift2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-80px, 30px) scale(1.05); }
+  66% { transform: translate(50px, -50px) scale(1.1); }
+}
+@keyframes drift3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, 40px) scale(1.08); }
+}
+
+.aurora-orb-1 { animation: drift1 18s ease-in-out infinite; }
+.aurora-orb-2 { animation: drift2 22s ease-in-out infinite; }
+.aurora-orb-3 { animation: drift3 20s ease-in-out infinite; }
+.aurora-orb-4 { animation: drift1 25s ease-in-out infinite reverse; }
+
+/* Blob shapes for icons */
+.blob-shape-0 { border-radius: 62% 38% 46% 54% / 60% 44% 56% 40%; }
+.blob-shape-1 { border-radius: 40% 60% 70% 30% / 50% 60% 40% 50%; }
+.blob-shape-2 { border-radius: 54% 46% 38% 62% / 38% 56% 44% 62%; }
+.blob-shape-3 { border-radius: 70% 30% 50% 50% / 30% 50% 70% 50%; }
+.blob-shape-4 { border-radius: 45% 55% 65% 35% / 55% 45% 35% 65%; }

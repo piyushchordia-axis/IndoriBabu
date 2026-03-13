@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Indori Babu Tour & Travel API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: tours
+    description: Tour operations
+  - name: bookings
+    description: Booking operations
+  - name: gallery
+    description: Gallery operations
+  - name: announcements
+    description: Announcement operations
+  - name: enquiries
+    description: Enquiry operations
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,489 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───
+  /auth/send-otp:
+    post:
+      operationId: sendOtp
+      tags: [auth]
+      summary: Send OTP to phone number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOtpRequest"
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/verify-otp:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Verify OTP and login/register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyOtpRequest"
+      responses:
+        "200":
+          description: Verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/admin-login:
+    post:
+      operationId: adminLogin
+      tags: [auth]
+      summary: Admin credential login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginRequest"
+      responses:
+        "200":
+          description: Admin logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/profile:
+    put:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── TOURS ───
+  /tours:
+    get:
+      operationId: getTours
+      tags: [tours]
+      summary: Get all tours
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tours
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tour"
+    post:
+      operationId: createTour
+      tags: [tours]
+      summary: Create a new tour (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTourRequest"
+      responses:
+        "201":
+          description: Tour created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+
+  /tours/{id}:
+    get:
+      operationId: getTour
+      tags: [tours]
+      summary: Get tour by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tour details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+    put:
+      operationId: updateTour
+      tags: [tours]
+      summary: Update tour (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTourRequest"
+      responses:
+        "200":
+          description: Tour updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+    delete:
+      operationId: deleteTour
+      tags: [tours]
+      summary: Delete tour (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tour deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── BOOKINGS ───
+  /bookings:
+    get:
+      operationId: getBookings
+      tags: [bookings]
+      summary: Get bookings (admin gets all, user gets own)
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}/status:
+    put:
+      operationId: updateBookingStatus
+      tags: [bookings]
+      summary: Update booking status (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookingStatusRequest"
+      responses:
+        "200":
+          description: Booking updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}/pay-balance:
+    post:
+      operationId: payBalance
+      tags: [bookings]
+      summary: Pay remaining balance on a booking
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Balance paid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  # ─── GALLERY ───
+  /gallery:
+    get:
+      operationId: getGallery
+      tags: [gallery]
+      summary: Get gallery photos
+      responses:
+        "200":
+          description: Gallery items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryItem"
+    post:
+      operationId: createGalleryItem
+      tags: [gallery]
+      summary: Upload gallery photo (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGalleryItemRequest"
+      responses:
+        "201":
+          description: Gallery item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryItem"
+
+  /gallery/{id}:
+    delete:
+      operationId: deleteGalleryItem
+      tags: [gallery]
+      summary: Delete gallery photo (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── ANNOUNCEMENTS ───
+  /announcements:
+    get:
+      operationId: getAnnouncements
+      tags: [announcements]
+      summary: Get all announcements
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create announcement (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementRequest"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /announcements/{id}:
+    delete:
+      operationId: deleteAnnouncement
+      tags: [announcements]
+      summary: Delete announcement (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── ENQUIRIES ───
+  /enquiries:
+    get:
+      operationId: getEnquiries
+      tags: [enquiries]
+      summary: Get all enquiries (admin only)
+      responses:
+        "200":
+          description: List of enquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Enquiry"
+    post:
+      operationId: createEnquiry
+      tags: [enquiries]
+      summary: Submit a custom tour enquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEnquiryRequest"
+      responses:
+        "201":
+          description: Enquiry submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enquiry"
+
+  /enquiries/{id}/status:
+    put:
+      operationId: updateEnquiryStatus
+      tags: [enquiries]
+      summary: Update enquiry status (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEnquiryStatusRequest"
+      responses:
+        "200":
+          description: Enquiry updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enquiry"
+
+  # ─── ADMIN ───
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get dashboard statistics (admin only)
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +526,432 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    # AUTH
+    SendOtpRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+        name:
+          type: string
+      required: [phone]
+
+    VerifyOtpRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+        otp:
+          type: string
+        name:
+          type: string
+      required: [phone, otp]
+
+    AdminLoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required: [user]
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        languagePreference:
+          type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [guest, user, admin]
+        languagePreference:
+          type: string
+        createdAt:
+          type: string
+      required: [id, role]
+
+    # TOURS
+    Hotel:
+      type: object
+      properties:
+        city:
+          type: string
+        nights:
+          type: integer
+      required: [city, nights]
+
+    Tour:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        titleEn:
+          type: string
+        destinations:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        duration:
+          type: string
+        price:
+          type: number
+        seats:
+          type: integer
+        bookedSeats:
+          type: integer
+        status:
+          type: string
+          enum: [open, sold_out, upcoming, cancelled]
+        category:
+          type: string
+        highlights:
+          type: array
+          items:
+            type: string
+        inclusions:
+          type: array
+          items:
+            type: string
+        exclusions:
+          type: array
+          items:
+            type: string
+        hotels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hotel"
+        description:
+          type: string
+        image:
+          type: string
+        gradient:
+          type: array
+          items:
+            type: string
+        organizer:
+          type: string
+        phone:
+          type: string
+        paymentMode:
+          type: string
+          enum: [advance_only, full_only, both]
+        advancePercent:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, title, price, seats, status]
+
+    CreateTourRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        titleEn:
+          type: string
+        destinations:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        duration:
+          type: string
+        price:
+          type: number
+        seats:
+          type: integer
+        status:
+          type: string
+          enum: [open, sold_out, upcoming, cancelled]
+        category:
+          type: string
+        highlights:
+          type: array
+          items:
+            type: string
+        inclusions:
+          type: array
+          items:
+            type: string
+        exclusions:
+          type: array
+          items:
+            type: string
+        hotels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hotel"
+        description:
+          type: string
+        image:
+          type: string
+        gradient:
+          type: array
+          items:
+            type: string
+        organizer:
+          type: string
+        phone:
+          type: string
+        paymentMode:
+          type: string
+          enum: [advance_only, full_only, both]
+        advancePercent:
+          type: integer
+      required: [title, price, seats, status]
+
+    # BOOKINGS
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookingRef:
+          type: string
+        tourId:
+          type: integer
+        userId:
+          type: integer
+        tourTitle:
+          type: string
+        userName:
+          type: string
+        userPhone:
+          type: string
+        members:
+          type: integer
+        totalAmount:
+          type: number
+        paidAmount:
+          type: number
+        paymentType:
+          type: string
+          enum: [advance, full]
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled]
+        paymentStatus:
+          type: string
+          enum: [advance_paid, fully_paid]
+        departureDate:
+          type: string
+        bookedOn:
+          type: string
+      required: [id, tourId, members, totalAmount, status]
+
+    CreateBookingRequest:
+      type: object
+      properties:
+        tourId:
+          type: integer
+        members:
+          type: integer
+        paymentType:
+          type: string
+          enum: [advance, full]
+      required: [tourId, members, paymentType]
+
+    UpdateBookingStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled]
+      required: [status]
+
+    # GALLERY
+    GalleryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        tourLabel:
+          type: string
+        caption:
+          type: string
+        imageUrl:
+          type: string
+        gradient:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required: [id, tourLabel, caption]
+
+    CreateGalleryItemRequest:
+      type: object
+      properties:
+        tourLabel:
+          type: string
+        caption:
+          type: string
+        imageUrl:
+          type: string
+        gradient:
+          type: array
+          items:
+            type: string
+      required: [tourLabel, caption]
+
+    # ANNOUNCEMENTS
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        urgent:
+          type: boolean
+        icon:
+          type: string
+        colorTheme:
+          type: string
+        createdAt:
+          type: string
+      required: [id, title, body]
+
+    CreateAnnouncementRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        urgent:
+          type: boolean
+        icon:
+          type: string
+        colorTheme:
+          type: string
+      required: [title, body]
+
+    # ENQUIRIES
+    Enquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        destination:
+          type: string
+        travelDate:
+          type: string
+        groupSize:
+          type: integer
+        budget:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [custom, whatsapp]
+        status:
+          type: string
+          enum: [open, in_progress, closed]
+        createdAt:
+          type: string
+      required: [id, name, phone, status]
+
+    CreateEnquiryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        destination:
+          type: string
+        travelDate:
+          type: string
+        groupSize:
+          type: integer
+        budget:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [custom, whatsapp]
+      required: [name, phone]
+
+    UpdateEnquiryStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, closed]
+      required: [status]
+
+    # ADMIN
+    AdminStats:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+        totalBookings:
+          type: integer
+        activeTours:
+          type: integer
+        pendingEnquiries:
+          type: integer
+        confirmedBookings:
+          type: integer
+        cancelledBookings:
+          type: integer
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+      required: [totalRevenue, totalBookings, activeTours, pendingEnquiries]

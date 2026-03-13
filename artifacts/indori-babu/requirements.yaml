@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For page transitions, aurora background animations, and interactive component states"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to safely merge Tailwind CSS classes without style conflicts"
+  "date-fns": "For formatting dates in bookings and tours"
+  "lucide-react": "For all iconography in the app"
+
+images:
+  - path: "artifacts/indori-babu/public/images/hero-bg.png"
+    description: "Abstract vibrant mesh gradient background in warm saffron orange, bright amber, and lush teal colors"
+    aspect_ratio: "9:16"
+  - path: "artifacts/indori-babu/public/images/logo.png"
+    description: "Modern travel brand logo mark featuring an abstract minimalist map pin and sunset in warm orange and teal, transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - "The app uses a mobile-first UI constraint for the customer-facing views (max-width container) to simulate an app shell, while the admin panel uses a full-width responsive layout."
+  - "Language state is managed globally via Context and switches UI text between English and Hindi."
+  - "API calls utilize the provided @workspace/api-client-react generated hooks."
